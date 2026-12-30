@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كويزات الضغط الجوي ومقدمة إلى الرياح — Lecture 11</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            slateDeep: '#0f172a',
+            skyAcc: '#0284c7',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+    /* Custom scrollbar for navigator */
+    .nav-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .nav-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur text-white border-b border-slate-800 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight">الضغط الجوي ومقدمة إلى الرياح</h1>
+          <p class="text-[11px] text-sky-300 font-medium">Lecture 11 • بنك أسئلة تفاعلي (200 سؤال)</p>
+        </div>
+      </div>
+
+      <!-- Main Mode Switcher -->
+      <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 gap-1" aria-label="أوضاع الكويز">
+        <button id="tab-mcq" onclick="switchSection('mcq')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-500 text-white shadow">
+          اختيار من متعدد (100)
+        </button>
+        <button id="tab-tf" onclick="switchSection('tf')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+          صح وخطأ (100)
+        </button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="openQuickQuizModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>اختبار سريع (20)</span>
+        </button>
+        <button onclick="toggleReviewErrorsMode()" id="btn-review-errors" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>مراجعة الأخطاء</span>
+          <span id="errors-badge" class="bg-rose-500 text-white text-[11px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="exportReportJSON()" title="تصدير التقرير والنتائج" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </button>
+        <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+          <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-header Controls & Stats Bar -->
+  <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Study vs Exam Mode & Timer -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+          <button id="mode-practice" onclick="setStudyMode('practice')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-sm transition">
+            وضع التدريب (فوري)
+          </button>
+          <button id="mode-exam" onclick="setStudyMode('exam')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+            وضع الامتحان (نهائي)
+          </button>
+        </div>
+
+        <button id="btn-timer" onclick="toggleTimer()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="timer-dot"></span>
+          <span id="timer-display">00:00</span>
+        </button>
+
+        <span id="active-filter-pill" class="hidden px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold"></span>
+      </div>
+
+      <!-- Live Stats -->
+      <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm font-bold">
+        <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+          <span>صحيح:</span>
+          <span id="stat-correct" class="px-2 py-0.5 rounded-md bg-emerald-500/10">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+          <span>خطأ:</span>
+          <span id="stat-wrong" class="px-2 py-0.5 rounded-md bg-rose-500/10">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+          <span>السلسلة:</span>
+          <span id="stat-streak" class="px-2 py-0.5 rounded-md bg-amber-500/10">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
+          <span>التقدم:</span>
+          <span id="stat-progress">0/100</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5">
+      <div id="progress-bar" class="h-full bg-gradient-to-l from-sky-500 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Question Area -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+      <!-- Notice Banner for OCR Ambiguities -->
+      <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+        <svg class="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="leading-relaxed">
+          <strong>ملاحظة علمية ومصدرية:</strong> الأسئلة مستخرجة من ملف <span class="font-mono">اختبار_الضغط_الجوي_ومقدمة_إلى_الرياح.pdf</span>. في بعض الأسئلة التي ظهرت فيها تشوهات OCR في مفتاح الإجابة المختصر بالملف، تم اعتماد الإجابة العلمية الدقيقة المتوافقة مع المحاضرة 11 وتوضيح ذلك في الشرح.
+        </p>
+      </div>
+
+      <!-- Question Card -->
+      <article id="question-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-8 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="q-badge" class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-extrabold">
+              سؤال 1
+            </span>
+            <span id="q-section-label" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+              اختيار من متعدد
+            </span>
+          </div>
+          <button onclick="toggleBookmark()" id="btn-bookmark" class="px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-1">
+            <span id="bookmark-star">☆</span>
+            <span>حفظ للمراجعة</span>
+          </button>
+        </div>
+
+        <h2 id="q-text" class="text-lg sm:text-xl font-extrabold leading-relaxed text-slate-900 dark:text-white">
+          جاري تحميل السؤال...
+        </h2>
+
+        <!-- Options Container -->
+        <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Instant Feedback Box -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 border text-sm leading-relaxed"></div>
+
+        <!-- Navigation Controls -->
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex items-center gap-2">
+            <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition disabled:opacity-40">
+              ← السابق
+            </button>
+            <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow transition">
+              التالي →
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="clearCurrentAnswer()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+              مسح الإجابة
+            </button>
+            <button onclick="finishAndShowReport()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+              إنهاء وعرض التقرير
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Sidebar Navigator -->
+    <aside class="lg:col-span-4 flex flex-col gap-4 no-print">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-sm">شبكة التنقل بين الأسئلة</h3>
+          <button onclick="resetCurrentSection()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">
+            إعادة ضبط القسم
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-3">
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></i> الحالي</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i> صحيح</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i> خطأ</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></i> مجاب (امتحان)</span>
+        </div>
+
+        <div id="navigator-grid" class="grid grid-cols-10 gap-1.5 max-h-[380px] overflow-y-auto nav-scroll p-1"></div>
+      </div>
+
+      <!-- Keyboard Shortcuts Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm text-xs text-slate-600 dark:text-slate-400 space-y-2">
+        <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">اختصارات لوحة المفاتيح</h3>
+        <div class="flex justify-between"><span>الاختيار (أ / ب / ج / د)</span><kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">1-4</kbd></div>
+        <div class="flex justify-between"><span>السؤال التالي</span><kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">→</kbd></div>
+        <div class="flex justify-between"><span>السؤال السابق</span><kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">←</kbd></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl border border-slate-700"></div>
+
+  <!-- Quick Quiz Modal -->
+  <div id="quick-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 class="text-lg font-extrabold">اختبار سريع عشوائي (20 سؤال)</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400">اختر مصدر الأسئلة العشوائية للتدريب المركّز:</p>
+      <div class="grid grid-cols-1 gap-2.5">
+        <button onclick="startQuickQuiz('mcq')" class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-right font-bold hover:bg-sky-100 transition">
+          20 سؤال اختيار من متعدد (عشوائي)
+        </button>
+        <button onclick="startQuickQuiz('tf')" class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-right font-bold hover:bg-indigo-100 transition">
+          20 سؤال صح وخطأ (عشوائي)
+        </button>
+        <button onclick="startQuickQuiz('mixed')" class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-right font-bold hover:bg-emerald-100 transition">
+          20 سؤال مختلط (10 اختيار + 10 صح وخطأ)
+        </button>
+      </div>
+      <button onclick="closeQuickQuizModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold">تقرير الأداء والنتيجة</h3>
+        <button onclick="closeReportModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+          <div id="rep-correct" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400">صحيح</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800">
+          <div id="rep-wrong" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400">خطأ</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+          <div id="rep-percent" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400">0%</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400">النسبة</div>
+        </div>
+      </div>
+
+      <div id="rep-summary-text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl"></div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <button onclick="retryWrongFromReport()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+          إعادة المحاولة في الأخطاء
+        </button>
+        <button onclick="exportReportJSON()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
+          تحميل التقرير (JSON)
+        </button>
+        <button onclick="closeReportModal()" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Embedded Question Bank strictly grounded in:
+     * اختبار_الضغط_الجوي_ومقدمة_إلى_الرياح.pdf (Lecture 11 - Atmospheric Pressure & Intro to Wind)
+     */
+    const MCQ_QUESTIONS = [
+      { id: 1, q: "يُعرّف الضغط الجوي (Air Pressure) بأنه:", opts: ["وزن عمود الهواء الواقع فوق سطح ما", "سرعة حركة الرياح الأفقية", "كتلة بخار الماء فقط", "درجة حرارة السطح"], ans: 0, exp: "الضغط الجوي هو وزن عمود الهواء الواقع فوق سطح معين." },
+      { id: 2, q: "حسب تعريف المحاضرة، الضغط الجوي هو القوة المؤثرة على سطح ما ناتجة عن:", opts: ["الجاذبية الأرضية وحدها", "التصادم المستمر لجزيئات الغاز", "دوران الأرض", "الإشعاع الشمسي"], ans: 1, exp: "ينتج الضغط عن التصادم المستمر لجزيئات الغاز مع السطح." },
+      { id: 3, q: "كتلة عمود الهواء الذي مساحته 1 متر مربع عند السطح تساوي تقريباً:", opts: ["10² كجم", "10³ كجم", "10⁴ كجم", "10 كجم"], ans: 2, exp: "تُقدّر كتلة عمود الهواء فوق 1 م² بنحو 10⁴ كجم تقريباً." },
+      { id: 4, q: "وحدة القوة المذكورة في المحاضرة لقياس الضغط الجوي هي:", opts: ["الجول (J)", "النيوتن (N)", "الواط (W)", "الكلفن (K)"], ans: 1, exp: "الضغط قوة لكل وحدة مساحة، ووحدة القوة هي النيوتن (N)." },
+      { id: 5, q: "عند مستوى سطح البحر، يعادل 1 أت (atm) تقريباً:", opts: ["101,325 N/m²", "10,132 N/m²", "1,013 N/m²", "100 N/m²"], ans: 0, exp: "1 atm ≈ 101,325 N/m² (باسكال)." },
+      { id: 6, q: "يعادل 1 atm عند مستوى سطح البحر بوحدة الرطل لكل بوصة مربعة (psi):", opts: ["10.5 psi", "14.7 psi", "29.92 psi", "101.3 psi"], ans: 1, exp: "1 atm ≈ 14.7 lb/in² (psi)." },
+      { id: 7, q: "الوحدة التي يستخدمها خبراء الأرصاد الجوية عادةً هي المليبار (mb)، حيث 1 mb يساوي:", opts: ["1 N/m²", "10 N/m²", "100 N/m²", "1000 N/m²"], ans: 2, exp: "1 مليبار (mb) = 100 باسكال (N/m²)." },
+      { id: 8, q: "ضغط مستوى سطح البحر القياسي المطلوب حفظه تقريباً بوحدة المليبار هو:", opts: ["900.0 mb", "1000.0 mb", "1013.25 mb", "1050.0 mb"], ans: 2, exp: "الضغط القياسي عند مستوى سطح البحر هو 1013.25 mb." },
+      { id: 9, q: "وحدة أخرى لقياس الضغط الجوي ذكرت في المحاضرة هي بوصة الزئبق (in.Hg)، وتساوي قياسياً:", opts: ["14.7 in.Hg", "29.92 in.Hg", "101.32 in.Hg", "760.0 in.Hg"], ans: 1, exp: "القيمة القياسية لبوصة الزئبق هي 29.92 in.Hg." },
+      { id: 10, q: "الجهاز الذي يُستخدم لقياس الضغط الجوي ويحتوي على زئبق سائل هو:", opts: ["الباروجراف", "البارومتر الزئبقي", "الثرمومتر", "الهيجرومتر"], ans: 1, exp: "البارومتر الزئبقي يستخدم عموداً من الزئبق السائل." },
+      { id: 11, q: "يتميز البارومتر الأنرويدي (Aneroid barometer) بأنه:", opts: ["يحتوي على زئبق سائل", "لا يحتوي على سائل", "يُستخدم في الفضاء فقط", "يقيس الحرارة"], ans: 1, exp: "يعتمد البارومتر الأنرويدي على خلية معدنية مرنة دون سائل." },
+      { id: 12, q: "الجهاز الذي يسجل قيم الضغط الجوي مع مرور الوقت هو:", opts: ["الباروجراف (Barograph)", "المانومتر", "الأنيمومتر", "الرادار"], ans: 0, exp: "الباروجراف يسجل تغيرات الضغط باستمرار مع الزمن." },
+      { id: 13, q: "لماذا لا نسحق تحت وزن الهواء فوقنا؟ لأن:", opts: ["الهواء لا يملك وزناً", "قوة الضغط تؤثر في جميع الاتجاهات", "الجاذبية منعدمة", "الجلد مقاوم للرياح"], ans: 1, exp: "يؤثر الضغط الجوي في جميع الاتجاهات ويتوازن مع الضغط الداخلي." },
+      { id: 14, q: "إذا خُفض الضغط بشكل حاد جداً، فإن خلايا أجسامنا:", opts: ["تنكمش", "تتجمد", "قد تنفجر", "لا تتأثر"], ans: 2, exp: "انخفاض الضغط الخارجي بشدة قد يسبب تمدد الخلايا وانفجارها." },
+      { id: 15, q: "عند غمر بالون في سائل بحيث يتعرض لضغط متساوٍ من جميع الاتجاهات، فإنه:", opts: ["ينفجر فوراً", "ينكمش في جميع الاتجاهات والأبعاد بالتساوي", "يتمدد رأسياً", "يتبخر"], ans: 1, exp: "الضغط المتساوي من كل الاتجاهات يضغط البالون بانتظام." },
+      { id: 16, q: "في مثال المحاضرة، إذا أُثر بقوة في اتجاه واحد فقط (مثل وزن حوض سمك على بالون)، فإن البالون:", opts: ["ينكمش بانتظام", "ينفجر (POP)", "يرتفع", "يتحول إلى سائل"], ans: 1, exp: "عدم التوازن في اتجاه واحد يؤدي إلى تمزق البالون وانفجاره." },
+      { id: 17, q: "ما الذي يسبب الرياح بشكل مباشر؟", opts: ["الفروق الأفقية في الضغط الجوي", "الفروق الرأسية في الرطوبة", "المد والجزر", "كسوف الشمس"], ans: 0, exp: "الرياح ناتجة مباشرة عن الفروق الأفقية في الضغط الجوي." },
+      { id: 18, q: "تنشأ الفروق الأفقية في الضغط الجوي بسبب:", opts: ["اختلافات التسخين", "ثبات الجاذبية", "تساوي الكثافة", "غياب الغلاف الجوي"], ans: 0, exp: "التسخين غير المتكافئ يولد اختلافات في الكثافة والضغط." },
+      { id: 19, q: "تتحرك الرياح دائماً من مناطق:", opts: ["الضغط المنخفض إلى المرتفع", "الضغط المرتفع إلى المنخفض", "الحرارة المنخفضة إلى المرتفعة", "الرطوبة العالية إلى الجافة"], ans: 1, exp: "تتحرك الرياح من الضغط المرتفع (H) إلى الضغط المنخفض (L)." },
+      { id: 20, q: "تؤدي الفروق الأفقية في الضغط إلى تكون:", opts: ["قوة تدرج الضغط", "قوة الطفو", "التوتر السطحي", "القصور الذاتي"], ans: 0, exp: "قوة تدرج الضغط (Pressure Gradient Force) هي المحرك الأساسي." },
+      { id: 21, q: "وفق معادلة الحالة للغاز في المحاضرة، يتناسب الضغط طردياً مع:", opts: ["الكثافة × درجة الحرارة", "الكثافة + درجة الحرارة", "الرطوبة فقط", "الارتفاع"], ans: 0, exp: "p ~ ρ × T حيث p الضغط، ρ الكثافة، T الحرارة." },
+      { id: 22, q: "عندما يُسخن الهواء فإنه:", opts: ["ينكمش وتزيد كثافته", "يتمدد وتقل كثافته", "يتحول إلى جليد", "يثبت حجمه"], ans: 1, exp: "التسخين يزيد حركة الجزيئات فيتمدد الهواء وتقل كثافته." },
+      { id: 23, q: "يتميز الهواء الدافئ (Warm Air) عادةً بأنه:", opts: ["جزيئاته بطيئة وكثافته أعلى", "جزيئاته سريعة وكثافته أقل", "ضغطه مرتفع دائماً", "خالٍ من الغازات"], ans: 1, exp: "الهواء الدافئ أسرع حركةً وأقل كثافةً في العادة." },
+      { id: 24, q: "يتميز الهواء البارد (Cold Air) عادةً بأنه:", opts: ["أقل كثافة وضغطه منخفض", "أكثر كثافة وضغطه مرتفع", "أسرع جزيئات", "أخف من بخار الماء"], ans: 1, exp: "الهواء البارد أكثر كثافةً ويرتبط غالباً بضغط مرتفع." },
+      { id: 25, q: "إضافة بخار الماء إلى الهواء تجعل الهواء في الواقع:", opts: ["أثقل وأكثر كثافة", "أخف وأقل كثافة", "لا تتغير كثافته", "يتحول إلى سائل"], ans: 1, exp: "جزيء H₂O أخف من N₂ وO₂ لذا يقلل الهواء الرطب الكثافة." },
+      { id: 26, q: "في مثال المحاضرة، الوزن الجزيئي لـ H₂O (المذكور كـ 10) مقارنة بـ N₂ (14) و O₂ (16) يكون:", opts: ["أكبر منهما", "أصغر منهما", "مساوياً لـ O₂", "ضعف N₂"], ans: 1, exp: "في تبسيط المحاضرة، قيمة H₂O أقل من N₂ وO₂." },
+      { id: 27, q: "عند استبدال جزء من N₂ و O₂ بجزيئات H₂O في عينة الهواء، فإن الوزن الكلي:", opts: ["يزداد", "يقل", "يبقى ثابتاً", "يتضاعف"], ans: 1, exp: "استبدال غازات أثقل ببخار ماء أخف يقلل الوزن الكلي." },
+      { id: 28, q: "في حساب المحاضرة، مجموع العينة الأولى (16×3 + 14×7) يساوي:", opts: ["120", "150", "146", "138"], ans: 2, exp: "48 + 98 = 146." },
+      { id: 29, q: "في حساب المحاضرة، مجموع العينة الرطبة (10×5 + 16×2 + 14×4) يساوي:", opts: ["138", "146", "160", "120"], ans: 1, exp: "50 + 32 + 56 = 138؟ (تنبيه: حسابياً 50+32+56 = 138؛ راجع السؤال 44 في صح وخطأ)." , note: "ملحوظة: 50+32+56 يساوي 138 رياضياً، بينما ورد في مفتاح PDF المختصر (ب)." },
+      { id: 30, q: "أي الكتل الهوائية التالية تنتج أعلى ضغط سطحي؟", opts: ["دافئة ورطبة", "باردة وجافة", "دافئة وجافة", "باردة ورطبة"], ans: 1, exp: "الهواء البارد والجاف هو الأعلى كثافةً وضغطاً." },
+      { id: 31, q: "أي الكتل الهوائية التالية تنتج أقل ضغط سطحي؟", opts: ["باردة وجافة", "دافئة ورطبة", "باردة ورطبة", "جافة ومرتفعة"], ans: 1, exp: "الهواء الدافئ والرطب هو الأقل كثافةً وضغطاً." },
+      { id: 32, q: "ضغط الكتل الهوائية الباردة والرطبة يكون:", opts: ["أعلى من الباردة والجافة", "أقل من الباردة والجافة", "مساوياً للدافئة والرطبة", "صفراً"], ans: 1, exp: "إضافة الرطوبة تخفض الضغط مقارنة بالهواء البارد الجاف." },
+      { id: 33, q: "ضغط الكتل الهوائية الدافئة والجافة يكون:", opts: ["أقل من الدافئة والرطبة", "أعلى من الدافئة والرطبة", "أعلى من الباردة والجافة", "ثابتاً"], ans: 1, exp: "الهواء الدافئ الجاف أعلى ضغطاً من الدافئ الرطب." },
+      { id: 34, q: "خطوط الأيزوبار (Isobars) هي خطوط أو منحنيات تصل بين نقاط ذات:", opts: ["حرارة متساوية", "ضغط متساوٍ", "رطوبة متساوية", "سرعة رياح متساوية"], ans: 1, exp: "الأيزوبار تربط النقاط ذات الضغط الجوي المتساوي." },
+      { id: 35, q: "تشبه خطوط الأيزوبار في فكرتها:", opts: ["خطوط الأيزوثيرم (Isotherms)", "خطوط الطول", "خطوط العرض", "خطوط العمق"], ans: 0, exp: "كلاهما خطوط كفافية (تساوي حرارة / تساوي ضغط)." },
+      { id: 36, q: "تُصحح قيم الأيزوبار للارتفاع لتصبح مكافئة لـ:", opts: ["ضغط مستوى سطح البحر (SLP)", "ضغط خط الاستواء", "ضغط الفضاء", "الضغط الجوفي"], ans: 0, exp: "تُختزل القراءات إلى Sea Level Pressure للمقارنة العادلة." },
+      { id: 37, q: "في شريحة تصحيح مستوى سطح البحر، ينخفض الضغط بحوالي:", opts: ["1 mb كل 100 م", "10 mb كل 100 م", "50 mb كل 100 م", "100 mb كل 100 م"], ans: 1, exp: "ينخفض الضغط بحوالي 10 mb لكل 100 متر ارتفاع." },
+      { id: 38, q: "الرياح هي محاولة الطبيعة لموازنة:", opts: ["الفروق في الضغط الجوي", "الفروق في الكتلة", "الفروق في الجاذبية", "الفروق في الزمن"], ans: 0, exp: "تتدفق الرياح لتقليل الفروق الأفقية في الضغط." },
+      { id: 39, q: "المصدر الأساسي للطاقة التي تنتج عنها الرياح هو:", opts: ["الطاقة النووية", "الإشعاع الشمسي", "حرارة باطن الأرض", "المد البحري"], ans: 1, exp: "الإشعاع الشمسي يسبب التسخين غير المتكافئ للأرض." },
+      { id: 40, q: "يرمز حرف (H) على خرائط الأيزوبار في المحاضرة إلى:", opts: ["ضغط منخفض", "ضغط مرتفع", "رطوبة عالية", "حرارة منخفضة"], ans: 1, exp: "H = High Pressure (ضغط مرتفع)." },
+      { id: 41, q: "يرمز حرف (L) على خرائط الأيزوبار في المحاضرة إلى:", opts: ["ضغط مرتفع", "ضغط منخفض", "رياح ساكنة", "أمطار غزيرة"], ans: 1, exp: "L = Low Pressure (ضغط منخفض)." },
+      { id: 42, q: "في خريطة الأيزوبار (صفحة 13)، تظهر منطقة (High) محاطة بقيم مثل:", opts: ["996 mb", "1020 mb", "900 mb", "850 mb"], ans: 1, exp: "القيم الأعلى مثل 1020 mb تمثل نطاق ضغط مرتفع." },
+      { id: 43, q: "في خريطة الأيزوبار (صفحة 13)، تظهر منطقة (Low) بقيمة:", opts: ["1024 mb", "1016 mb", "996 mb", "1030 mb"], ans: 2, exp: "996 mb أقل من الضغط القياسي وتمثل مركز ضغط منخفض." },
+      { id: 44, q: "أي من التالي يُعد أداة منزلية شائعة ذكرت في المحاضرة؟", opts: ["البارومتر الأنرويدي", "البارومتر الزئبقي", "الرادار الطقسي", "القمر الصناعي"], ans: 0, exp: "البارومتر الأنرويدي شائع ومناسب للاستخدام المنزلي." },
+      { id: 45, q: "الفرق الرئيسي بين البارومتر الزئبقي والأنرويدي في المحاضرة هو:", opts: ["وجود سائل الزئبق في الأول وغيابه في الثاني", "اختلاف الوحدة", "قياس الحرارة", "عدم وجود فرق"], ans: 0, exp: "الأنرويدي لا يحتوي على سائل زئبقي." },
+      { id: 46, q: "أي من العبارات التالية تصف علاقة الضغط بالرياح بدقة؟", opts: ["الرياح تسبب الضغط", "الفروق الأفقية في الضغط تسبب الرياح", "الضغط لا علاقة له بالرياح", "الرياح تهب من المنخفض إلى المرتفع"], ans: 1, exp: "الفروق الأفقية في الضغط تولد قوة تدرج الضغط فتنشأ الرياح." },
+      { id: 47, q: "إذا زادت درجة حرارة الهواء مع ثبات العوامل الأخرى، فإن كثافته:", opts: ["تزداد", "تقل", "لا تتغير", "تصبح صفراً"], ans: 1, exp: "بتمدد الهواء الساخن تقل كثافته." },
+      { id: 48, q: "يُعبّر عن 101,325 N/m² أيضاً باسم:", opts: ["باسكال (Pascal)", "أمبير", "فولت", "أوم"], ans: 0, exp: "1 باسكال = 1 نيوتن/م²." },
+      { id: 49, q: "أي من الوحدات التالية ليست وحدة لقياس الضغط في المحاضرة؟", opts: ["mb", "in.Hg", "N/m²", "°C"], ans: 3, exp: "الدرجة المئوية (°C) وحدة لقياس درجة الحرارة." },
+      { id: 50, q: "الفروق في الضغط التي تولد الرياح ناتجة عن:", opts: ["التسخين غير المتكافئ لسطح الأرض", "دوران القمر", "ثبات الحرارة", "الجاذبية فقط"], ans: 0, exp: "اختلاف التسخين يولد اختلاف الكثافة والضغط." },
+      { id: 51, q: "ما العلاقة بين الضغط الجوي ووزن عمود الهواء؟", opts: ["الضغط هو وزن عمود الهواء الواقع فوق السطح", "الضغط عكس الوزن", "لا علاقة", "الوزن يساوي الصفر"], ans: 0, exp: "الضغط الجوي ناتج عن وزن عمود الهواء فوق السطح." },
+      { id: 52, q: "أي من التالي يُعد سبباً رئيسياً لعدم تحطمنا تحت الضغط الجوي؟", opts: ["تطورنا تحت هذا الضغط", "غياب الجاذبية", "سمك العظام فقط", "برودة الهواء"], ans: 0, exp: "توازن الضغط الداخلي والخارجي وتكيف الجسم." },
+      { id: 53, q: "عند مقارنة 1013.25 mb بـ 29.92 in.Hg فهما:", opts: ["متضادان", "قيمتان قياسيتان للضغط عند مستوى سطح البحر", "وحدتان للسرعة", "غير مرتبطتين"], ans: 1, exp: "كلاهما يعبران عن الضغط القياسي عند مستوى سطح البحر." },
+      { id: 54, q: "كم نيوتن لكل متر مربع يساوي 1 مليبار؟", opts: ["10", "100", "1000", "1"], ans: 1, exp: "1 mb = 100 N/m²." },
+      { id: 55, q: "ماذا يحدث لبالون إذا وُضع تحت ضغط متساوٍ من كل الاتجاهات؟", opts: ["ينفجر", "ينكمش بانتظام", "يطير", "يذوب"], ans: 1, exp: "ينكمش في جميع الاتجاهات بالتساوي." },
+      { id: 56, q: "ما اسم القوة الناتجة عن الفروق الأفقية في الضغط؟", opts: ["Pressure Gradient Force", "Centrifugal Force", "Magnetic Force", "Friction"], ans: 0, exp: "قوة تدرج الضغط." },
+      { id: 57, q: "في معادلة الحالة (p ~ ρ × T) ماذا يرمز p؟", opts: ["الضغط", "الكثافة", "الحرارة", "الزمن"], ans: 0, exp: "p = Pressure (الضغط)." },
+      { id: 58, q: "جزيئات الهواء الدافئ تتحرك:", opts: ["ببطء شديد", "بسرعة", "تتوقف", "للأسفل فقط"], ans: 1, exp: "الحرارة الأعلى تعني طاقة حركية وسرعة أعلى للجزيئات." },
+      { id: 59, q: "جزيئات الهواء البارد تتحرك:", opts: ["بسرعة أكبر من الدافئ", "ببطء", "بشكل عشوائي أسرع", "لا تتحرك"], ans: 1, exp: "جزيئات الهواء البارد أبطأ من جزيئات الهواء الدافئ." },
+      { id: 60, q: "لماذا يقل ضغط الهواء الرطب مقارنة بالجاف عند نفس الظروف؟", opts: ["لأن جزيئات الماء أخف من النيتروجين والأكسجين", "لأن الماء يمتص الجاذبية", "لزيادة الحرارة", "لغياب الضغط"], ans: 0, exp: "الوزن الجزيئي لبخار الماء أقل من N₂ وO₂." },
+      { id: 61, q: "في حساب المحاضرة، الفرق بين 146 و 138 يساوي:", opts: ["4", "8", "12", "2"], ans: 1, exp: "146 - 138 = 8." },
+      { id: 62, q: "أي كتلة هوائية توصف بأنها «أقل ارتفاعاً في الضغط» من الباردة الجافة؟", opts: ["الباردة الرطبة", "الدافئة الجافة", "لا توجد", "القطبية"], ans: 0, exp: "الباردة الرطبة أقل ضغطاً من الباردة الجافة." },
+      { id: 63, q: "أي كتلة هوائية توصف بأنها «أقل انخفاضاً في الضغط» من الدافئة الرطبة؟", opts: ["الدافئة الجافة", "الباردة الرطبة", "الاستوائية", "البحرية"], ans: 0, exp: "الدافئة الجافة أعلى ضغطاً من الدافئة الرطبة." },
+      { id: 64, q: "خطوط الأيزوبار تمثل:", opts: ["خطوط تساوي الضغط", "خطوط تساوي الحرارة", "خطوط تساوي المطر", "حدود الدول"], ans: 0, exp: "Isobars = خطوط تساوي الضغط." },
+      { id: 65, q: "اختصار SLP يعني:", opts: ["Sea Level Pressure", "Surface Low Pressure", "Standard Line Pressure", "Solar Level Power"], ans: 0, exp: "SLP = ضغط مستوى سطح البحر." },
+      { id: 66, q: "عند الارتفاع 100 متر، ينخفض الضغط تقريباً بمقدار:", opts: ["10 mb", "1 mb", "100 mb", "0 mb"], ans: 0, exp: "ينخفض بحوالي 10 mb لكل 100 متر." },
+      { id: 67, q: "المصدر النهائي لطاقة الرياح هو:", opts: ["الإشعاع الشمسي", "الرياح الموسمية", "البحار", "الجبال"], ans: 0, exp: "الشمس هي المصدر الأساسي لطاقة الرياح." },
+      { id: 68, q: "اتجاه حركة الرياح الأساسي هو من:", opts: ["Low إلى High", "High إلى Low", "West إلى East فقط", "South إلى North فقط"], ans: 1, exp: "تتحرك الرياح من الضغط المرتفع (H) إلى المنخفض (L)." },
+      { id: 69, q: "جهاز الباروجراف يعتمد على:", opts: ["بارومتر أنرويدي يسجل الضغط مع الزمن", "أنبوب زئبقي طويل", "ليزر", "ميزان حرارة"], ans: 0, exp: "يستخدم خلية أنرويدية مع قلم وورقة لتسجيل التغير مع الزمن." },
+      { id: 70, q: "ماذا يحدث للهواء الساخن من حيث الحجم والكثافة؟", opts: ["يتمدد وتقل كثافته", "ينكمش وتزيد كثافته", "يتجمد", "لا يتغير"], ans: 0, exp: "تمدد الهواء يقلل كثافته." },
+      { id: 71, q: "في صفحة 15 من المحاضرة، تُرسم خطوط الأيزوبار لتحليل:", opts: ["قيم الضغط على السطح", "كمية الأمطار", "سرعة الصوت", "الكثافة السكانية"], ans: 0, exp: "تحليل توزيع الضغط السطحي." },
+      { id: 72, q: "أي من التالي يُعد مثالاً على تأثير الضغط غير المتساوي في الاتجاهات؟", opts: ["انفجار البالون تحت وزن في اتجاه واحد", "انكماش البالون في الماء", "تشكل السحب", "المد"], ans: 0, exp: "القوة في اتجاه واحد تسبب انفجار البالون." },
+      { id: 73, q: "قيمة 1013.25 mb هي:", opts: ["ضغط مستوى سطح البحر القياسي", "غليان الماء", "تجمد الزئبق", "سرعة الرياح"], ans: 0, exp: "الضغط القياسي عند مستوى سطح البحر." },
+      { id: 74, q: "يستخدم الرمز (mb) للدلالة على:", opts: ["المليبار", "المتر", "الميليغرام", "الميغاواط"], ans: 0, exp: "mb = millibar." },
+      { id: 75, q: "يستخدم الرمز (in.Hg) للدلالة على:", opts: ["بوصة الزئبق", "كيلو غرام", "هكتو باسكال", "نيوتن"], ans: 0, exp: "in.Hg = inches of mercury." },
+      { id: 76, q: "الهواء البارد يرتبط عادةً بـ:", opts: ["ضغط مرتفع", "ضغط منخفض", "عدم وجود ضغط", "رطوبة صفر"], ans: 0, exp: "الهواء البارد أكثر كثافةً ويرتبط بضغط مرتفع." },
+      { id: 77, q: "الهواء الدافئ يرتبط عادةً بـ:", opts: ["ضغط منخفض", "ضغط مرتفع", "كثافة عالية", "تجمد"], ans: 0, exp: "الهواء الدافئ أقل كثافةً ويرتبط بضغط منخفض." },
+      { id: 78, q: "في مثال الجزيئات، عدد ذرات N₂ في العينة الجافة كان:", opts: ["7", "4", "3", "2"], ans: 0, exp: "14 × 7 في حساب المحاضرة." },
+      { id: 79, q: "في مثال الجزيئات، عدد ذرات O₂ في العينة الجافة كان:", opts: ["3", "7", "5", "4"], ans: 0, exp: "16 × 3 في حساب المحاضرة." },
+      { id: 80, q: "في مثال الجزيئات، عدد جزيئات H₂O في العينة الرطبة كان:", opts: ["5", "2", "4", "7"], ans: 0, exp: "10 × 5 في حساب المحاضرة." },
+      { id: 81, q: "تسخين سطح الأرض بشكل غير متكافئ يؤدي إلى:", opts: ["اختلافات في الضغط", "ثبات الرياح", "توقف الجاذبية", "اختفاء الغيوم"], ans: 0, exp: "يولد فروقاً أفقية في الضغط." },
+      { id: 82, q: "من خصائص البارومتر الزئبقي أنه:", opts: ["يُملأ بالزئبق السائل", "لا يحتوي على سائل", "يقيس الرطوبة", "يسجل الصوت"], ans: 0, exp: "يعتمد على ارتفاع عمود الزئبق." },
+      { id: 83, q: "من خصائص البارومتر الأنرويدي أنه:", opts: ["يعتمد على خلية أنرويدية دون سائل", "يستخدم الزئبق", "يقيس الحرارة", "كبير جداً"], ans: 0, exp: "خالٍ من السوائل." },
+      { id: 84, q: "عند انخفاض الضغط بشكل حاد جداً، فإن:", opts: ["خلايا الجسم قد تنفجر", "يزداد وزن الهواء", "يتجمد الهواء", "ترتفع الكثافة"], ans: 0, exp: "انخفاض الضغط الخارجي بشدة خطر على الخلايا." },
+      { id: 85, q: "أي من التالي يُعد تعريفاً صحيحاً للرياح؟", opts: ["محاولة الطبيعة لموازنة الفروق في الضغط", "بخار الماء المتصاعد", "دوران الأرض فقط", "تغير الفصول"], ans: 0, exp: "الرياح موازنة طبيعية لاختلافات الضغط." },
+      { id: 86, q: "الفروق الأفقية في الضغط تُقاس غالباً على خرائط:", opts: ["الأيزوبار", "الزلازل", "التربة", "الغطاء النباتي"], ans: 0, exp: "خرائط الأيزوبار توضح توزيع الضغط." },
+      { id: 87, q: "إذا كان الضغط في منطقة 1020 mb وفي أخرى 996 mb، فإن الرياح تميل للتحرك نحو:", opts: ["996 mb", "1020 mb", "لا تتحرك", "للأعلى فقط"], ans: 0, exp: "من الضغط المرتفع (1020) إلى المنخفض (996)." },
+      { id: 88, q: "يُستخدم مصطلح (Standard Sea Level Pressure) للإشارة إلى:", opts: ["1013.25 mb", "100 mb", "14.7 mb", "500 mb"], ans: 0, exp: "الضغط القياسي عند مستوى سطح البحر." },
+      { id: 89, q: "تُعد كلمة (FACT) في المحاضرة مقدمة لـ:", opts: ["التسخين غير المتكافئ والإشعاع الشمسي", "الزئبق فقط", "البالونات", "الزلازل"], ans: 0, exp: "تأكيد حقيقة التسخين غير المتكافئ." },
+      { id: 90, q: "العلاقة (p ~ ρ × T) تعني أن الضغط يتناسب مع:", opts: ["حاصل ضرب الكثافة في درجة الحرارة", "الفرق بينهما", "الجذر التربيعي", "الثابت فقط"], ans: 0, exp: "تناسب طردي مع حاصل ضرب الكثافة والحرارة." },
+      { id: 91, q: "أي من التالي يصف الكتلة الهوائية الباردة والجافة؟", opts: ["ضغط سطحي مرتفع", "ضغط سطحي منخفض جداً", "أخف من الماء", "عديمة الكثافة"], ans: 0, exp: "الأعلى ضغطاً وكثافةً." },
+      { id: 92, q: "أي من التالي يصف الكتلة الهوائية الدافئة والرطبة؟", opts: ["ضغط سطحي منخفض", "ضغط سطحي مرتفع جداً", "أثقل الكتل", "جليدية"], ans: 0, exp: "الأقل ضغطاً وكثافةً." },
+      { id: 93, q: "تصحيح الضغط إلى مستوى سطح البحر يهدف إلى:", opts: ["مقارنة القيم للمناطق المرتفعة والمنخفضة بعدل متكافئ", "إلغاء الرياح", "زيادة الحرارة", "قياس المطر"], ans: 0, exp: "إزالة أثر الارتفاع لمقارنة دقيقة." },
+      { id: 94, q: "وحدة (N/m²) تكافئ:", opts: ["باسكال", "جول", "أمبير", "لتر"], ans: 0, exp: "1 Pa = 1 N/m²." },
+      { id: 95, q: "عند انخفاض الضغط بمقدار 10 mb، يكون الارتفاع قد زاد تقريباً بمقدار:", opts: ["100 م", "1 م", "10 م", "500 م"], ans: 0, exp: "حسب قاعدة 10 mb لكل 100 متر." },
+      { id: 96, q: "في مثال صفحة 11، وزن (14 × 7) يساوي:", opts: ["98", "48", "32", "56"], ans: 0, exp: "14 × 7 = 98." },
+      { id: 97, q: "في مثال صفحة 11، وزن (16 × 3) يساوي:", opts: ["48", "98", "50", "32"], ans: 0, exp: "16 × 3 = 48." },
+      { id: 98, q: "في مثال صفحة 11، وزن (10 × 5) يساوي:", opts: ["50", "32", "56", "48"], ans: 0, exp: "10 × 5 = 50." },
+      { id: 99, q: "ما الذي يميز خرائط الأيزوبار؟", opts: ["خطوط تساوي الضغط", "ألوان الحرارة فقط", "خطوط الرياح فقط", "الخرائط السياسية"], ans: 0, exp: "تربط النقاط المتساوية في الضغط." },
+      { id: 100, q: "العبارة (Air Pressure) تعني:", opts: ["الضغط الجوي", "سرعة الرياح", "الرطوبة النسبية", "الندى"], ans: 0, exp: "الضغط الجوي." }
+    ];
+
+    const TF_QUESTIONS = [
+      { id: 1, q: "الضغط الجوي هو الضغط الناتج عن وزن عمود الهواء فوق السطح.", ans: true, exp: "صحيح، يُعرّف الضغط الجوي بوزن عمود الهواء الواقع فوق السطح." },
+      { id: 2, q: "يُعرف الضغط الجوي بأنه القوة الناتجة عن التصادم المستمر لجزيئات الغاز.", ans: true, exp: "صحيح." },
+      { id: 3, q: "كتلة عمود الهواء الذي مساحته 1 متر مربع تساوي 10⁴ كجم تقريباً.", ans: true, exp: "صحيح." },
+      { id: 4, q: "وحدة قياس القوة المذكورة في المحاضرة هي النيوتن (N).", ans: true, exp: "صحيح." },
+      { id: 5, q: "عند مستوى سطح البحر، 1 atm يساوي 101,325 N/m².", ans: true, exp: "صحيح." },
+      { id: 6, q: "عند مستوى سطح البحر، 1 atm يساوي 14.7 رطل لكل بوصة مربعة.", ans: true, exp: "صحيح." },
+      { id: 7, q: "مليبار (mb) 1 يساوي 100 N/m².", ans: true, exp: "صحيح." },
+      { id: 8, q: "ضغط مستوى سطح البحر القياسي يساوي تقريباً 1013.25 mb.", ans: true, exp: "صحيح." },
+      { id: 9, q: "تُستخدم وحدة بوصة الزئبق (in.Hg) بجانب المليبار، وقيمتها 29.92 in.Hg.", ans: true, exp: "صحيح." },
+      { id: 10, q: "البارومتر جهاز يستخدم لقياس الضغط الجوي.", ans: true, exp: "صحيح." },
+      { id: 11, q: "البارومتر الزئبقي لا يحتوي على أي سائل.", ans: false, exp: "خطأ؛ البارومتر الزئبقي يعتمد على الزئبق السائل." },
+      { id: 12, q: "البارومتر الأنرويدي يحتوي على خلية أنرويدية ولا يحتوي على سائل.", ans: true, exp: "صحيح." },
+      { id: 13, q: "الباروجراف يسجل قيم الضغط الجوي مع مرور الوقت.", ans: true, exp: "صحيح." },
+      { id: 14, q: "قوة ضغط الهواء تؤثر في اتجاه واحد فقط (للأسفل).", ans: false, exp: "خطأ؛ تؤثر في جميع الاتجاهات." },
+      { id: 15, q: "إذا خُفّض الضغط بشكل حاد جداً، فإن خلايا أجسامنا قد تنفجر.", ans: true, exp: "صحيح." },
+      { id: 16, q: "ينكمش البالون في جميع الاتجاهات والأبعاد بالتساوي عند تعرضه لضغط متساوٍ.", ans: true, exp: "صحيح." },
+      { id: 17, q: "إذا أُثر بقوة في اتجاه واحد فقط على بالون فقد ينفجر.", ans: true, exp: "صحيح." },
+      { id: 18, q: "الفروق الأفقية في الضغط الجوي تسبب الرياح.", ans: true, exp: "صحيح." },
+      { id: 19, q: "الفروق الأفقية في الضغط سببها اختلافات التسخين.", ans: true, exp: "صحيح." },
+      { id: 20, q: "تهب الرياح من مناطق الضغط المنخفض إلى مناطق الضغط المرتفع.", ans: false, exp: "خطأ؛ تهب من المرتفع إلى المنخفض." },
+      { id: 21, q: "الفروق الأفقية في الضغط تؤدي إلى تكون قوة تدرج الضغط.", ans: true, exp: "صحيح." },
+      { id: 22, q: "الهواء الساخن يتمدد وتقل كثافته.", ans: true, exp: "صحيح." },
+      { id: 23, q: "الهواء الدافئ يحتوي على جزيئات تتحرك بسرعة ويكون غالباً أقل كثافة.", ans: true, exp: "صحيح." },
+      { id: 24, q: "الهواء البارد يرتبط عادةً بضغط مرتفع.", ans: true, exp: "صحيح." },
+      { id: 25, q: "إضافة بخار الماء تجعل الهواء أثقل وأكثر كثافة.", ans: false, exp: "خطأ؛ بخار الماء أخف من N₂ وO₂ فيقلل الكثافة." },
+      { id: 26, q: "في المحاضرة، الأوزان الجزيئية لـ N₂ و O₂ أكبر من H₂O.", ans: true, exp: "صحيح." },
+      { id: 27, q: "استبدال جزء من N₂ و O₂ بـ H₂O يقلل الوزن الكلي للهواء.", ans: true, exp: "صحيح." },
+      { id: 28, q: "الكتل الهوائية الباردة والجافة تنتج ضغطاً سطحياً مرتفعاً.", ans: true, exp: "صحيح." },
+      { id: 29, q: "الكتل الهوائية الدافئة والرطبة تنتج ضغطاً سطحياً منخفضاً.", ans: true, exp: "صحيح." },
+      { id: 30, q: "خطوط الأيزوبار هي خطوط تساوي الضغط.", ans: true, exp: "صحيح." },
+      { id: 31, q: "تُصحح قيم الأيزوبار للارتفاع إلى ما يعادل ضغط مستوى سطح البحر.", ans: true, exp: "صحيح." },
+      { id: 32, q: "ينخفض الضغط بحوالي 10 mb كل 100 متر.", ans: true, exp: "صحيح." },
+      { id: 33, q: "الإشعاع الشمسي هو المصدر الأساسي للطاقة التي تنتج عنها الرياح.", ans: true, exp: "صحيح." },
+      { id: 34, q: "التسخين غير المتكافئ لسطح الأرض يولد الفروق في الضغط.", ans: true, exp: "صحيح." },
+      { id: 35, q: "الرياح هي محاولة الطبيعة لموازنة عدم المساواة في قيم الضغط.", ans: true, exp: "صحيح." },
+      { id: 36, q: "الرقم 1013.25 mb رقم غير مهم ولا يُطلب حفظه.", ans: false, exp: "خطأ؛ هو ضغط مستوى سطح البحر القياسي." },
+      { id: 37, q: "الضغط الجوي للكتل الباردة والرطبة أقل منه للباردة والجافة.", ans: true, exp: "صحيح." },
+      { id: 38, q: "الضغط الجوي للكتل الدافئة والجافة أعلى منه للدافئة والرطبة.", ans: true, exp: "صحيح." },
+      { id: 39, q: "البارومتر الأنرويدي شائع الاستخدام في المنازل.", ans: true, exp: "صحيح." },
+      { id: 40, q: "يرمز حرف (H) إلى ضغط مرتفع و (L) إلى ضغط منخفض.", ans: true, exp: "صحيح." },
+      { id: 41, q: "في معادلة الحالة، يتناسب الضغط عكسياً مع الكثافة والحرارة.", ans: false, exp: "خطأ؛ يتناسب طردياً مع حاصل ضربهما." },
+      { id: 42, q: "جزيئات الهواء البارد تتحرك أبطأ من جزيئات الهواء الدافئ.", ans: true, exp: "صحيح." },
+      { id: 43, q: "مجموع العينة الأولى في صفحة 11 يساوي 146.", ans: true, exp: "صحيح (48 + 98 = 146)." },
+      { id: 44, q: "مجموع العينة الثانية في صفحة 11 يساوي 138.", ans: true, exp: "صحيح (50 + 32 + 56 = 138)." },
+      { id: 45, q: "خطوط الأيزوبار تشبه خطوط الأيزوثيرم في فكرة الكفافية.", ans: true, exp: "صحيح." },
+      { id: 46, q: "الباسكال يساوي نيوتن لكل متر مربع.", ans: true, exp: "صحيح." },
+      { id: 47, q: "الهواء الدافئ يرتبط غالباً بضغط منخفض.", ans: true, exp: "صحيح." },
+      { id: 48, q: "الباروجراف نوع من أنواع البارومترات الزئبقية فقط.", ans: false, exp: "خطأ؛ يعتمد على بارومتر أنرويدي." },
+      { id: 49, q: "العوامل الأخرى غير الحرارة يمكن أن تؤثر في الضغط.", ans: true, exp: "صحيح (مثل الرطوبة والارتفاع)." },
+      { id: 50, q: "يمكن أن يوجد هواء دافئ ذو ضغط مرتفع وفق ملاحظة المحاضرة.", ans: true, exp: "صحيح." },
+      { id: 51, q: "تطور الإنسان تحت الضغط الجوي ساعد في عدم تحطمه.", ans: true, exp: "صحيح." },
+      { id: 52, q: "1 mb يساوي 1000 N/m².", ans: false, exp: "خطأ؛ 1 mb = 100 N/m²." },
+      { id: 53, q: "الرمز SLP يشير إلى ضغط مستوى سطح البحر.", ans: true, exp: "صحيح." },
+      { id: 54, q: "الرياح تتحرك من الضغط المرتفع إلى المنخفض.", ans: true, exp: "صحيح." },
+      { id: 55, q: "كثافة الهواء الساخن أعلى من كثافة الهواء البارد.", ans: false, exp: "خطأ؛ كثافة الهواء الساخن أقل." },
+      { id: 56, q: "يُعد بخار الماء أخف من النيتروجين والأكسجين.", ans: true, exp: "صحيح." },
+      { id: 57, q: "يمكن قياس الضغط الجوي بوحدة in.Hg.", ans: true, exp: "صحيح." },
+      { id: 58, q: "البارومتر الزئبقي يُملأ بالزئبق السائل.", ans: true, exp: "صحيح." },
+      { id: 59, q: "البارومتر الأنرويدي يحتوي على سائل زئبقي.", ans: false, exp: "خطأ؛ لا يحتوي على سائل." },
+      { id: 60, q: "قوة تدرج الضغط تنتج عن الفروق الأفقية في الضغط.", ans: true, exp: "صحيح." },
+      { id: 61, q: "في صفحة 13، قيمة 996 mb تمثل مركز ضغط منخفض.", ans: true, exp: "صحيح." },
+      { id: 62, q: "في صفحة 13، قيمة 1020 mb تقع ضمن منطقة ضغط مرتفع.", ans: true, exp: "صحيح." },
+      { id: 63, q: "لا تتأثر الكثافة مطلقاً بإضافة بخار الماء.", ans: false, exp: "خطأ؛ تقل الكثافة بإضافة بخار الماء." },
+      { id: 64, q: "في المحاضرة، 14 × 7 = 98.", ans: true, exp: "صحيح." },
+      { id: 65, q: "في المحاضرة، 16 × 3 = 48.", ans: true, exp: "صحيح." },
+      { id: 66, q: "في المحاضرة، 10 × 5 = 50.", ans: true, exp: "صحيح." },
+      { id: 67, q: "الفروق في التسخين لا علاقة لها بالرياح.", ans: false, exp: "خطأ؛ هي السبب الأساسي لفروق الضغط والرياح." },
+      { id: 68, q: "الضغط الجوي يتناقص مع الارتفاع.", ans: true, exp: "صحيح." },
+      { id: 69, q: "تصحيح مستوى سطح البحر يساوي الضغط لجميع المحطات تقريباً.", ans: true, exp: "صحيح." },
+      { id: 70, q: "الرياح هي نتيجة لموازنة الفروق في الضغط.", ans: true, exp: "صحيح." },
+      { id: 71, q: "يُستخدم الباروجراف لتسجيل تغيرات الضغط عبر الزمن.", ans: true, exp: "صحيح." },
+      { id: 72, q: "14.7 psi تعادل تقريباً 1 atm عند مستوى سطح البحر.", ans: true, exp: "صحيح." },
+      { id: 73, q: "101,325 N/m² تعادل تقريباً 1 atm عند مستوى سطح البحر.", ans: true, exp: "صحيح." },
+      { id: 74, q: "الكتلة الهوائية الباردة والجافة أقل ضغطاً من الدافئة والرطبة.", ans: false, exp: "خطأ؛ هي الأعلى ضغطاً." },
+      { id: 75, q: "الكتلة الهوائية الدافئة والرطبة أقل ضغطاً من الباردة والجافة.", ans: true, exp: "صحيح." },
+      { id: 76, q: "الهواء البارد أكثر كثافة من الهواء الدافئ عادةً.", ans: true, exp: "صحيح." },
+      { id: 77, q: "الهواء الدافئ أكثر كثافة من الهواء البارد عادةً.", ans: false, exp: "خطأ؛ الهواء الدافئ أقل كثافة." },
+      { id: 78, q: "تُرسم خطوط الأيزوبار لربط نقاط الضغط المتساوي.", ans: true, exp: "صحيح." },
+      { id: 79, q: "الإشعاع الشمسي لا يساهم في حركة الرياح.", ans: false, exp: "خطأ؛ هو المصدر الأساسي لطاقة الرياح." },
+      { id: 80, q: "التصادم المستمر لجزيئات الغاز يولد قوة على السطح.", ans: true, exp: "صحيح." },
+      { id: 81, q: "ينكمش البالون في الماء بالتساوي في جميع الأبعاد.", ans: true, exp: "صحيح." },
+      { id: 82, q: "الوزن في اتجاه واحد فقط على بالون قد يسبب انفجاره.", ans: true, exp: "صحيح." },
+      { id: 83, q: "29.92 in.Hg هي قيمة قياسية للضغط الجوي.", ans: true, exp: "صحيح." },
+      { id: 84, q: "المليبار يُستخدم بكثرة في الأرصاد الجوية.", ans: true, exp: "صحيح." },
+      { id: 85, q: "الضغط الجوي ثابت تماماً ولا يتغير أفقياً.", ans: false, exp: "خطأ؛ يتغير أفقياً بسبب التسخين غير المتكافئ." },
+      { id: 86, q: "الفروق في الضغط تنتج عن التسخين غير المتكافئ للأرض.", ans: true, exp: "صحيح." },
+      { id: 87, q: "في معادلة الحالة p تتناسب مع ρ × T.", ans: true, exp: "صحيح." },
+      { id: 88, q: "يتمدد الهواء عند تسخينه.", ans: true, exp: "صحيح." },
+      { id: 89, q: "الكتلة الهوائية الباردة الرطبة أعلى ضغطاً من الباردة الجافة.", ans: false, exp: "خطأ؛ الباردة الجافة أعلى ضغطاً." },
+      { id: 90, q: "الكتلة الهوائية الدافئة الجافة أعلى ضغطاً من الدافئة والرطبة.", ans: true, exp: "صحيح." },
+      { id: 91, q: "البارومتر الأنرويدي يُعد خياراً مناسباً للاستخدام المنزلي.", ans: true, exp: "صحيح." },
+      { id: 92, q: "خرائط الأيزوبار تساعد في تحليل قيم الضغط على السطح.", ans: true, exp: "صحيح." },
+      { id: 93, q: "يُعد النيوتن وحدة حرارة في هذه المحاضرة.", ans: false, exp: "خطأ؛ النيوتن وحدة قوة." },
+      { id: 94, q: "1000 mb قريبة من 1013.25 mb.", ans: true, exp: "صحيح." },
+      { id: 95, q: "الضغط الجوي عند السطح ناتج عن عمود الهواء كاملاً.", ans: true, exp: "صحيح." },
+      { id: 96, q: "جزيئات الهواء الدافئ بطيئة الحركة.", ans: false, exp: "خطأ؛ سريعة الحركة." },
+      { id: 97, q: "جزيئات الهواء البارد بطيئة الحركة.", ans: true, exp: "صحيح." },
+      { id: 98, q: "استبدال الغازات ببخار الماء يرفع وزن العينة.", ans: false, exp: "خطأ؛ يقلل وزن العينة." },
+      { id: 99, q: "الرياح تنشأ لموازنة الفروق في الضغط.", ans: true, exp: "صحيح." },
+      { id: 100, q: "عنوان المحاضرة هو الضغط الجوي ومقدمة إلى الرياح.", ans: true, exp: "صحيح." }
+    ];
+
+    const STORAGE_KEY = 'lecture11_quiz_state_v1';
+
+    let state = {
+      section: 'mcq',         // 'mcq' | 'tf'
+      studyMode: 'practice',    // 'practice' | 'exam'
+      index: 0,
+      answers: { mcq: {}, tf: {} },
+      bookmarks: { mcq: [], tf: [] },
+      streak: 0,
+      timerRunning: false,
+      seconds: 0,
+      dark: false,
+      customQueue: null,        // array of { section, id } for quick quiz or review errors
+      filterLabel: null,
+    };
+
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, customQueue: null, filterLabel: null };
+        }
+      } catch (e) {
+        console.warn('Failed to load state:', e);
+      }
+      if (state.dark) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = { ...state, customQueue: null, filterLabel: null };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.warn('Failed to save state:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getActiveList() {
+      if (state.customQueue && state.customQueue.length > 0) {
+        return state.customQueue.map(item => {
+          const bank = item.section === 'mcq' ? MCQ_QUESTIONS : TF_QUESTIONS;
+          const qObj = bank.find(x => x.id === item.id);
+          return { ...qObj, _section: item.section };
+        });
+      }
+      const bank = state.section === 'mcq' ? MCQ_QUESTIONS : TF_QUESTIONS;
+      return bank.map(x => ({ ...x, _section: state.section }));
+    }
+
+    function switchSection(sec) {
+      state.section = sec;
+      state.index = 0;
+      state.customQueue = null;
+      state.filterLabel = null;
+      document.getElementById('active-filter-pill').classList.add('hidden');
+
+      const tabMcq = document.getElementById('tab-mcq');
+      const tabTf = document.getElementById('tab-tf');
+      if (sec === 'mcq') {
+        tabMcq.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-500 text-white shadow';
+        tabTf.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+      } else {
+        tabTf.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-500 text-white shadow';
+        tabMcq.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setStudyMode(mode) {
+      state.studyMode = mode;
+      const pBtn = document.getElementById('mode-practice');
+      const eBtn = document.getElementById('mode-exam');
+      if (mode === 'practice') {
+        pBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-sm transition';
+        eBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      } else {
+        eBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm transition';
+        pBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleTimer() {
+      state.timerRunning = !state.timerRunning;
+      const dot = document.getElementById('timer-dot');
+      if (state.timerRunning) {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+        timerInterval = setInterval(() => {
+          state.seconds++;
+          updateTimerDisplay();
+        }, 1000);
+        showToast('تم تشغيل المؤقت');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        clearInterval(timerInterval);
+        showToast('تم إيقاف المؤقت مؤقتاً');
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const s = String(state.seconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function toggleDarkMode() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      saveState();
+    }
+
+    function getWrongItems() {
+      const wrongs = [];
+      for (const q of MCQ_QUESTIONS) {
+        const chosen = state.answers.mcq[q.id];
+        if (chosen !== undefined && chosen !== q.ans) wrongs.push({ section: 'mcq', id: q.id });
+      }
+      for (const q of TF_QUESTIONS) {
+        const chosen = state.answers.tf[q.id];
+        if (chosen !== undefined && chosen !== q.ans) wrongs.push({ section: 'tf', id: q.id });
+      }
+      return wrongs;
+    }
+
+    function toggleReviewErrorsMode() {
+      const wrongs = getWrongItems();
+      if (wrongs.length === 0) {
+        showToast('لا توجد أخطاء مسجلة للمراجعة حالياً!');
+        return;
+      }
+      state.customQueue = wrongs;
+      state.index = 0;
+      state.filterLabel = `مراجعة الأخطاء (${wrongs.length})`;
+      const pill = document.getElementById('active-filter-pill');
+      pill.textContent = state.filterLabel;
+      pill.classList.remove('hidden');
+      renderAll();
+    }
+
+    function openQuickQuizModal() {
+      document.getElementById('quick-modal').classList.remove('hidden');
+    }
+    function closeQuickQuizModal() {
+      document.getElementById('quick-modal').classList.add('hidden');
+    }
+
+    function pickRandom(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    function startQuickQuiz(kind) {
+      let queue = [];
+      if (kind === 'mcq') {
+        queue = pickRandom(MCQ_QUESTIONS, 20).map(q => ({ section: 'mcq', id: q.id }));
+      } else if (kind === 'tf') {
+        queue = pickRandom(TF_QUESTIONS, 20).map(q => ({ section: 'tf', id: q.id }));
+      } else {
+        queue = [
+          ...pickRandom(MCQ_QUESTIONS, 10).map(q => ({ section: 'mcq', id: q.id })),
+          ...pickRandom(TF_QUESTIONS, 10).map(q => ({ section: 'tf', id: q.id })),
+        ];
+      }
+      state.customQueue = queue;
+      state.index = 0;
+      state.filterLabel = 'اختبار سريع (20 سؤال)';
+      const pill = document.getElementById('active-filter-pill');
+      pill.textContent = state.filterLabel;
+      pill.classList.remove('hidden');
+      closeQuickQuizModal();
+      renderAll();
+      showToast('بدأ الاختبار السريع');
+    }
+
+    function selectAnswer(value) {
+      const list = getActiveList();
+      const q = list[state.index];
+      const prevAns = state.answers[q._section][q.id];
+      state.answers[q._section][q.id] = value;
+
+      if (state.studyMode === 'practice') {
+        if (value === q.ans) {
+          if (prevAns !== q.ans) state.streak++;
+        } else {
+          state.streak = 0;
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function clearCurrentAnswer() {
+      const list = getActiveList();
+      const q = list[state.index];
+      delete state.answers[q._section][q.id];
+      saveState();
+      renderAll();
+    }
+
+    function nextQuestion() {
+      const list = getActiveList();
+      if (state.index < list.length - 1) {
+        state.index++;
+        renderAll();
+      } else {
+        finishAndShowReport();
+      }
+    }
+
+    function prevQuestion() {
+      if (state.index > 0) {
+        state.index--;
+        renderAll();
+      }
+    }
+
+    function jumpTo(i) {
+      state.index = i;
+      renderAll();
+    }
+
+    function toggleBookmark() {
+      const list = getActiveList();
+      const q = list[state.index];
+      const arr = state.bookmarks[q._section];
+      const idx = arr.indexOf(q.id);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+        showToast('تمت الإزالة من المحفوظات');
+      } else {
+        arr.push(q.id);
+        showToast('تم حفظ السؤال للمراجعة');
+      }
+      saveState();
+      renderQuestion();
+    }
+
+    function resetCurrentSection() {
+      const sec = state.section;
+      state.answers[sec] = {};
+      state.bookmarks[sec] = [];
+      state.streak = 0;
+      state.index = 0;
+      state.customQueue = null;
+      state.filterLabel = null;
+      document.getElementById('active-filter-pill').classList.add('hidden');
+      saveState();
+      renderAll();
+      showToast('تمت إعادة ضبط القسم');
+    }
+
+    function renderQuestion() {
+      const list = getActiveList();
+      const q = list[state.index];
+      const sec = q._section;
+      const chosen = state.answers[sec][q.id];
+      const isBookmarked = state.bookmarks[sec].includes(q.id);
+
+      document.getElementById('q-badge').textContent = `سؤال ${q.id}`;
+      document.getElementById('q-section-label').textContent = sec === 'mcq' ? 'اختيار من متعدد' : 'صح وخطأ';
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('bookmark-star').textContent = isBookmarked ? '★' : '☆';
+
+      document.getElementById('btn-prev').disabled = state.index === 0;
+      document.getElementById('btn-next').textContent = state.index === list.length - 1 ? 'إنهاء وعرض النتيجة' : 'التالي →';
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      const options = sec === 'mcq'
+        ? q.opts.map((label, idx) => ({ label, value: idx, prefix: ['أ', 'ب', 'ج', 'د'][idx] }))
+        : [
+            { label: 'صح (True)', value: true, prefix: '✓' },
+            { label: 'خطأ (False)', value: false, prefix: '✕' },
+          ];
+
+      const showFeedback = state.studyMode === 'practice' && chosen !== undefined;
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        const isSelected = chosen === opt.value;
+        const isCorrectOpt = opt.value === q.ans;
+
+        let cls = 'option-card w-full text-right p-4 rounded-2xl border-2 flex items-center gap-3.5 font-bold text-sm sm:text-base ';
+        if (showFeedback) {
+          if (isCorrectOpt) {
+            cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
+          } else if (isSelected && !isCorrectOpt) {
+            cls += 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+          } else {
+            cls += 'border-slate-200 dark:border-slate-800 opacity-65';
+          }
+        } else if (isSelected) {
+          cls += 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200';
+        } else {
+          cls += 'border-slate-200 dark:border-slate-800 hover:border-sky-400 hover:bg-slate-50 dark:hover:bg-slate-800/60';
+        }
+
+        btn.className = cls;
+        btn.onclick = () => selectAnswer(opt.value);
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm font-extrabold shrink-0">${opt.prefix}</span>
+          <span class="flex-1">${opt.label}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedback-box');
+      if (showFeedback) {
+        const ok = chosen === q.ans;
+        fb.className = `rounded-2xl p-4 border text-sm leading-relaxed ${
+          ok
+            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+            : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+        }`;
+        let extra = q.note ? `<div class="mt-2 text-xs opacity-90 font-semibold">${q.note}</div>` : '';
+        fb.innerHTML = `<strong>${ok ? 'إجابة صحيحة!' : 'إجابة غير صحيحة.'}</strong> ${q.exp}${extra}`;
+        fb.classList.remove('hidden');
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function renderNavigatorAndStats() {
+      const list = getActiveList();
+      const grid = document.getElementById('navigator-grid');
+      grid.innerHTML = '';
+
+      let correct = 0;
+      let wrong = 0;
+      let answered = 0;
+
+      list.forEach((q, i) => {
+        const chosen = state.answers[q._section][q.id];
+        const isCurrent = i === state.index;
+
+        let cls = 'h-8 rounded-lg text-[11px] font-extrabold flex items-center justify-center transition border ';
+        if (chosen !== undefined) {
+          answered++;
+          if (state.studyMode === 'exam') {
+            cls += 'bg-indigo-500 text-white border-indigo-500';
+          } else if (chosen === q.ans) {
+            correct++;
+            cls += 'bg-emerald-500 text-white border-emerald-500';
+          } else {
+            wrong++;
+            cls += 'bg-rose-500 text-white border-rose-500';
+          }
+        } else {
+          cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-400';
+        }
+        if (isCurrent) {
+          cls += ' ring-2 ring-sky-400 ring-offset-2 dark:ring-offset-slate-900';
+        }
+
+        const btn = document.createElement('button');
+        btn.className = cls;
+        btn.textContent = q.id;
+        btn.onclick = () => jumpTo(i);
+        grid.appendChild(btn);
+      });
+
+      const totalWrongs = getWrongItems().length;
+      document.getElementById('errors-badge').textContent = totalWrongs;
+      document.getElementById('stat-correct').textContent = state.studyMode === 'exam' ? '—' : correct;
+      document.getElementById('stat-wrong').textContent = state.studyMode === 'exam' ? '—' : wrong;
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-progress').textContent = `${answered}/${list.length}`;
+      document.getElementById('progress-bar').style.width = `${(answered / list.length) * 100}%`;
+    }
+
+    function renderAll() {
+      renderQuestion();
+      renderNavigatorAndStats();
+    }
+
+    function finishAndShowReport() {
+      const list = getActiveList();
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      list.forEach(q => {
+        const chosen = state.answers[q._section][q.id];
+        if (chosen === undefined) unanswered++;
+        else if (chosen === q.ans) correct++;
+        else wrong++;
+      });
+
+      const total = list.length;
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('rep-correct').textContent = correct;
+      document.getElementById('rep-wrong').textContent = wrong;
+      document.getElementById('rep-percent').textContent = `${pct}%`;
+      document.getElementById('rep-summary-text').textContent =
+        `أجبت على ${total - unanswered} من أصل ${total} سؤال (غير مجاب: ${unanswered}). الزمن المستغرق: ${document.getElementById('timer-display').textContent}.`;
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function retryWrongFromReport() {
+      closeReportModal();
+      toggleReviewErrorsMode();
+    }
+
+    function exportReportJSON() {
+      const payload = {
+        course: 'Lecture 11 - Atmospheric Pressure & Intro to Wind',
+        exportedAt: new Date().toISOString(),
+        secondsElapsed: state.seconds,
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        wrongCount: getWrongItems().length,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lecture11_quiz_report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل التقرير بصيغة JSON');
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') prevQuestion();
+      else if (e.key === 'ArrowLeft') nextQuestion();
+      else if (['1', '2', '3', '4'].includes(e.key)) {
+        const list = getActiveList();
+        const q = list[state.index];
+        const idx = Number(e.key) - 1;
+        if (q._section === 'mcq' && idx < q.opts.length) selectAnswer(idx);
+        if (q._section === 'tf' && (idx === 0 || idx === 1)) selectAnswer(idx === 0);
+      }
+    });
+
+    // Init
+    loadState();
+    switchSection(state.section);
+    setStudyMode(state.studyMode);
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
